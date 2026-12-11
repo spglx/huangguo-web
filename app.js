@@ -151,14 +151,15 @@ function shapeResponse(path, raw) {
           vod_desc: t.intro || ''
         })),
         total: pg.total || items.length,
-        page: pg.page || 1
+        page: pg.page || 1,
+        pagecount: pg.pages || 1
       };
     }
   }
   // 分类 / 搜索 / 榜单：items -> list
   if (d.items) {
     const pg = d.pagination || {};
-    return { list: d.items.map(fromItem), total: pg.total || 0, page: pg.page || 1 };
+    return { list: d.items.map(fromItem), total: pg.total || 0, page: pg.page || 1, pagecount: pg.pages || 1 };
   }
   if (d.id) return { list: [fromItem(d)], total: 1 };
   return raw;
@@ -349,7 +350,7 @@ async function getCategory(tid, sort, page, size) {
   const d = await api(q);
   const items = (d && d.data && d.data.items) || [];
   const pg = (d && d.data && d.data.pagination) || {};
-  return { list: items.map(fromItem), page: pg.page || page, total: pg.total || 0, hasMore: items.length >= size };
+  return { list: items.map(fromItem), page: pg.page || page, total: pg.total || 0, pagecount: pg.pages || 1, hasMore: items.length >= size };
 }
 
 async function getDetail(id) {
