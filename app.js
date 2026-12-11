@@ -134,6 +134,27 @@ function shapeResponse(path, raw) {
     item.episodes = eps.length ? eps : [{ ep: '1', title: '第1集' }];
     return { list: [item], total: 1 };
   }
+  // 专题列表：源站给的是 slug，不能当视频 id，否则点开会跳错页
+  if (p === '/topics') {
+    const q = path.indexOf('?') >= 0 ? path.slice(path.indexOf('?') + 1) : '';
+    const slug = new URLSearchParams(q).get('slug');
+    if (!slug) {
+      const items = d.items || [];
+      const pg = d.pagination || {};
+      return {
+        list: items.map((t) => ({
+          vod_id: 'topic_' + (t.slug || t.id),
+          vod_name: cleanTitle(t.title || ''),
+          vod_pic: mediaUrl(t.cover || ''),
+          vod_remarks: (t.video_count || t.count || 0) + '部',
+          vod_tags: [],
+          vod_desc: t.intro || ''
+        })),
+        total: pg.total || items.length,
+        page: pg.page || 1
+      };
+    }
+  }
   // 分类 / 搜索 / 榜单：items -> list
   if (d.items) {
     const pg = d.pagination || {};
