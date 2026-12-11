@@ -202,7 +202,7 @@ function remarksOf(it) {
 
 function fromItem(it) {
   return {
-    vod_id: String(it.id),
+    vod_id: String(it.id ?? it.video_id ?? it.vod_id ?? ''),
     vod_name: cleanTitle(it.title),
     vod_pic: mediaUrl(it.cover || ''),
     vod_remarks: remarksOf(it),
@@ -290,6 +290,7 @@ function bindCards(el) {
   el.querySelectorAll('.card').forEach((c) => {
     c.onclick = () => {
       const id = c.dataset.id;
+      if (!id || id === 'undefined') return;
       if (/^topic_/.test(id)) location.href = 'topics.html?slug=' + encodeURIComponent(id.replace('topic_', ''));
       else location.href = 'play.html?id=' + encodeURIComponent(id) + '&ep=1';
     };
