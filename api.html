@@ -44,7 +44,7 @@
 
 <footer>内容来自公开站点，仅作技术演示。请遵守当地法律法规与版权规则。</footer>
 
-<script src="app.js?v=20261212d"></script>
+<script src="app.js?v=20261212e"></script>
 <script>
 const SOURCE_DOCS = [
   ["GET", "/api/videos/category/{tid}?page=1&size=50", "\u5206\u7c7b\u5217\u8868\uff0c\u6d4f\u89c8\u5668\u76f4\u8fde"],
@@ -64,9 +64,15 @@ const WORKER_DOCS = [
 const list = document.getElementById("api-list");
 const SRC = "https://huangguoai.io";
 const WK = "https://huangguo-parser.edt2yg.workers.dev";
+const SAMPLES = { tid: "ai-duanju", id: "18954", kw: "重生", type: "hot", pageUrl: "18954", n: "1" };
 function row(prefix, d) {
-  const href = prefix + d[1].replace(/\{.*?\}/g, "");
-  return `<a class="api-row" href="${esc(href)}" target="_blank" rel="noreferrer"><span class="m">${d[0]}</span><code>${esc(d[1])}</code><span class="d">${esc(d[2])}</span></a>`;
+  const path = d[1].replace(/\{(.*?)\}/g, (_, k) => SAMPLES[k] || "");
+  const href = prefix + path;
+  const inner = `<span class="m">${d[0]}</span><code>${esc(d[1])}</code><span class="d">${esc(d[2])}</span>`;
+  if (path.indexOf("/api/play") === 0 || path.indexOf("/media") === 0 || path.indexOf("/raw") === 0) {
+    return `<div class="api-row">${inner}<span class="d"> · 需在网站内使用</span></div>`;
+  }
+  return `<a class="api-row" href="${esc(href)}" target="_blank" rel="noreferrer">${inner}</a>`;
 }
 list.innerHTML = "<div class=\"api-group\">\u6e90\u7ad9\u76f4\u8fde\uff0c\u4e0d\u6d88\u8017 Worker \u989d\u5ea6</div>"
   + SOURCE_DOCS.map((d) => row(SRC, d)).join("")
