@@ -123,8 +123,17 @@ function shapeResponse(path, raw) {
   if (p === '/' || p === '/categories') return raw;
   const d = raw && raw.data;
   if (!d) return raw;
-  // 详情：包成 list
-  if (/^\/detail\//.test(p)) return { list: [fromItem(d)], total: 1 };
+  // 详情：包成 list，并把源站的 episodes 一起带上，否则播放页只剩第 1 集
+  if (/^\/detail\//.test(p)) {
+    const item = fromItem(d);
+    const eps = (d.episodes || []).map((e) => ({
+      ep: String(e.ep_num),
+      title: e.title || ('第' + e.ep_num + '集'),
+      duration: e.duration || 0
+    })).sort((a, b) => Number(a.ep) - Number(b.ep));
+    item.episodes = eps.length ? eps : [{ ep: '1', title: '第1集' }];
+    return { list: [item], total: 1 };
+  }
   // 分类 / 搜索 / 榜单：items -> list
   if (d.items) {
     const pg = d.pagination || {};
