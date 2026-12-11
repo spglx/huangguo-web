@@ -122,9 +122,9 @@ npx wrangler deploy
 
 ### 源站域名变更
 
-`huangguoai.com` 已不可达，DNS 被污染到 Facebook 网段，直连与 DoH 均超时。
-官方入口页 `huangguoai.ai` 公布的新地址中，**`huangguoai.io` 接口结构完全一致**，已改为主用。
-封面 CDN 也从 `pic.wirqed.cn` 换成了 `pic.drleao.cn`，AES-CBC 解密逻辑不变。
+实测：旧域名 `huangguoai.com`、入口页 `huangguoai.ai` 与新域名 `huangguoai.io` 目前均可访问。
+本项目统一使用 `huangguoai.io`，与前端代码保持一致。
+封面 CDN 现为 `pic.hfdqcn.cn`（早期文档写的 `pic.drleao.cn` 已过时），AES-CBC 解密逻辑不变。
 
 ### 接口全面加密：dx150-edge-v1
 
