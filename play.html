@@ -75,7 +75,7 @@
 <footer>内容来自公开站点，仅作技术演示。请遵守当地法律法规与版权规则。</footer>
 
 <script src="https://huangguo-parser.edt2yg.workers.dev/hls.js"></script>
-<script src="app.js?v=20261212a"></script>
+<script src="app.js?v=20261212b"></script>
 <script>
 const $=s=>document.querySelector(s);
 let hlsPlayer=null;
@@ -215,6 +215,10 @@ function markActive(ep){
 async function loadEpisode(ep,push){
   DATA.ep=String(ep);
   markActive(DATA.ep);
+  if(DATA.list&&DATA.list.vod_name){
+    document.title=DATA.list.vod_name+' · 第'+DATA.ep+'集 · 黄果解析';
+    $('#player-title').textContent=DATA.list.vod_name+' · 第'+DATA.ep+'集';
+  }
   if(push){const u=new URL(location.href);u.searchParams.set('id',DATA.id);u.searchParams.set('ep',DATA.ep);history.replaceState(null,'',u)}
   setPlayerStatus('正在解析第'+DATA.ep+'集…');
   setWarn('');
