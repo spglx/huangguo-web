@@ -43,6 +43,7 @@
       <div class="player-actions">
         <button id="btn-prev" disabled>上一集</button>
         <button id="btn-next" disabled>下一集</button>
+        <button id="btn-mpv">本地 mpv 播放</button>
         <a id="btn-source" class="ghost" href="#" target="_blank" rel="noreferrer">原始地址 ↗</a>
       </div>
     </div>
@@ -75,7 +76,7 @@
 <footer>内容来自公开站点，仅作技术演示。请遵守当地法律法规与版权规则。</footer>
 
 <script src="https://huangguo-parser.edt2yg.workers.dev/hls.js"></script>
-<script src="app.js?v=20261212f"></script>
+<script src="app.js?v=20261212g"></script>
 <script>
 const $=s=>document.querySelector(s);
 let hlsPlayer=null;
@@ -278,6 +279,7 @@ async function init(){
     $('#episodes').querySelectorAll('button').forEach(b=>b.onclick=()=>loadEpisode(b.dataset.ep,true));
     $('#btn-prev').onclick=()=>step(-1);
     $('#btn-next').onclick=()=>step(1);
+    $('#btn-mpv').onclick=()=>{location.href='hgu-mpv://'+encodeURIComponent(DATA.id)+'?ep='+encodeURIComponent(DATA.ep)};
     document.addEventListener('keydown',e=>{
       if(e.target.tagName==='INPUT')return;
       if(e.key==='ArrowLeft')step(-1);
