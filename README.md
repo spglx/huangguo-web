@@ -19,8 +19,8 @@
 
 ## 地址
 
-- 首页：https://drdrdrrddrdr.github.io/huangguo-web/
-- 播放页：https://drdrdrrddrdr.github.io/huangguo-web/play.html?id=7460&ep=1
+- 首页：https://spglx.github.io/huangguo-web/
+- 播放页：https://spglx.github.io/huangguo-web/play.html?id=7460&ep=1
 - Worker API：https://huangguo-parser.edt2yg.workers.dev
 
 ## 接口一览
@@ -146,9 +146,7 @@ npx wrangler deploy
 
 | Worker | 地址 |
 |---|---|
-| 主 | https://huangguo-parser.edt2yg.workers.dev |
-| 2 | https://hg-parser-2.13681235735.workers.dev |
-| 3 | https://hg-parser-3.13681235735.workers.dev |
+| 当前 | https://huangguo-parser.edt2yg.workers.dev |
 
 `app.js` 里的 `API_ENDPOINTS` 数组维护这份清单，某个端点失败会记冷却时间并自动跳过，
 封面图片用「最近一次成功的端点」拼接，避免全部压在同一个 Worker 上。
