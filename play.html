@@ -75,7 +75,7 @@
 <footer>内容来自公开站点，仅作技术演示。请遵守当地法律法规与版权规则。</footer>
 
 <script src="https://huangguo-parser.edt2yg.workers.dev/hls.js"></script>
-<script src="app.js?v=20261212e"></script>
+<script src="app.js?v=20261212f"></script>
 <script>
 const $=s=>document.querySelector(s);
 let hlsPlayer=null;
@@ -183,11 +183,13 @@ function playStream(direct, fallback, triedFallback){
     }
     return;
   }
-  hlsPlayer=new window.Hls({lowLatencyMode:false});
+  hlsPlayer=new window.Hls({lowLatencyMode:false,startLevel:-1,capLevelToPlayerSize:false});
   hlsPlayer.loadSource(direct);
   hlsPlayer.attachMedia(video);
   // hls 解析出时长后立刻刷新控制条，否则首帧前时间条一直是 00:00
   hlsPlayer.on(window.Hls.Events.MANIFEST_PARSED,function(){
+    // 源站若给多档画质，默认锁最高一档；当前只有一档时这行不会改变播放
+    if(hlsPlayer.levels&&hlsPlayer.levels.length>1) hlsPlayer.currentLevel=hlsPlayer.levels.length-1;
     const v=$('#video'); if(v){ try{v.play().catch(()=>{});}catch(e){} }
     if(window.__hgPaint) window.__hgPaint();
   });
