@@ -1,5 +1,5 @@
 // 黄果短剧解析 Worker（Cloudflare Workers 免费档）
-// 数据来源：https://huangguoai.com
+// 数据来源：https://huangguoai.io
 // 适配参考：jinshengchan/huangguo-fongmi、cluntop/tvbox(huangguo.py / huangguo2.py)
 //
 // 设计要点：
