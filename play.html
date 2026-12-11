@@ -76,7 +76,7 @@
 <footer>内容来自公开站点，仅作技术演示。请遵守当地法律法规与版权规则。</footer>
 
 <script src="https://huangguo-parser.edt2yg.workers.dev/hls.js"></script>
-<script src="app.js?v=20261212g"></script>
+<script src="app.js?v=20261212h"></script>
 <script>
 const $=s=>document.querySelector(s);
 let hlsPlayer=null;
@@ -259,7 +259,7 @@ async function loadRelated(id){
 async function init(){
   const id=qs('id','');
   const ep=qs('ep','1');
-  if(!id){$('#title').textContent='缺少剧集参数';setPlayerStatus('请从首页选择剧集进入','bad');return}
+  if(!id||id==='undefined'){$('#title').textContent='缺少剧集参数';setPlayerStatus('请从列表重新选择剧集','bad');return}
   DATA.id=id;
   try{
     const x=(await api('/detail/'+encodeURIComponent(id))).list?.[0];
