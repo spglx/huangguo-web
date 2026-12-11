@@ -21,7 +21,7 @@
 
 - 首页：https://drdrdrrddrdr.github.io/huangguo-web/
 - 播放页：https://drdrdrrddrdr.github.io/huangguo-web/play.html?id=7460&ep=1
-- Worker API：https://huangguo-parser.13681235735.workers.dev
+- Worker API：https://huangguo-parser.edt2yg.workers.dev
 
 ## 接口一览
 
@@ -146,7 +146,7 @@ npx wrangler deploy
 
 | Worker | 地址 |
 |---|---|
-| 主 | https://huangguo-parser.13681235735.workers.dev |
+| 主 | https://huangguo-parser.edt2yg.workers.dev |
 | 2 | https://hg-parser-2.13681235735.workers.dev |
 | 3 | https://hg-parser-3.13681235735.workers.dev |
 
