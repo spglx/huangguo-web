@@ -598,6 +598,45 @@ async function play(page, ep) {
   return { id, ep: epNum, stream, declared, title, source, probe, incomplete };
 }
 
+// ===== 防盗用：只认自己网站来的浏览器，播放请求还要对暗号 =====
+const HG_SIG_SECRET = 'hg-dx150-2026-11-w7Qm4pLz';
+const ALLOWED_ORIGIN = 'https://spglx.github.io';
+const rateMap = new Map();
+
+function browserOk(req) {
+  const o = req.headers.get('Origin') || '';
+  const r = req.headers.get('Referer') || '';
+  if (o) return o === ALLOWED_ORIGIN || /^http:\/\/localhost(:\d+)?$/.test(o);
+  if (r) return r.indexOf(ALLOWED_ORIGIN + '/') === 0 || /^http:\/\/localhost(:\d+)?\//.test(r);
+  return false;
+}
+async function hmacHex(msg) {
+  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(HG_SIG_SECRET),
+    { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const s = new Uint8Array(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(msg)));
+  return Array.from(s).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+async function sigOk(req, url) {
+  const ts = Number(req.headers.get('X-HG-Ts') || 0);
+  const sig = req.headers.get('X-HG-Sig') || '';
+  if (!ts || !sig || sig.length !== 64) return false;
+  const nowWin = Math.floor(Date.now() / 1000 / 300);
+  const w = Math.floor(ts / 300);
+  if (Math.abs(w - nowWin) > 1) return false;
+  const expect = await hmacHex(w + '\n' + url.pathname + url.search);
+  let diff = 0;
+  for (let i = 0; i < expect.length; i++) diff |= expect.charCodeAt(i) ^ sig.charCodeAt(i);
+  return diff === 0;
+}
+function rateOk(req) {
+  const ip = req.headers.get('cf-connecting-ip') || req.headers.get('x-forwarded-for') || 'unknown';
+  const now = Date.now();
+  let e = rateMap.get(ip);
+  if (!e || now - e.start > 60000) { e = { start: now, n: 0 }; rateMap.set(ip, e); }
+  e.n++;
+  return e.n <= 30;
+}
+
 async function handle(request) {
   if (request.method === 'OPTIONS') return new Response(null, { headers: CORS });
   const url = new URL(request.url);
@@ -614,6 +653,15 @@ async function handle(request) {
     const page = Math.max(1, Number(url.searchParams.get('page') || 1) || 1);
     const size = Math.min(60, Math.max(1, Number(url.searchParams.get('size') || 24) || 24));
     const sort = url.searchParams.get('sort') || 'latest';
+
+    const openApi = p === '/' || p === '/categories';
+    if (!openApi) {
+      if (!browserOk(request)) return json({ error: 'forbidden' }, 403);
+      if (p === '/play') {
+        if (!(await sigOk(request, url))) return json({ error: 'sig:invalid' }, 403);
+        if (!rateOk(request)) return json({ error: 'rate:limited' }, 429);
+      }
+    }
 
     if (p === '/') return json({ status: 'ok', categories: CATEGORIES, sorts: SORTS });
     if (p === '/categories') return json({ categories: CATEGORIES, sorts: SORTS, ranks: RANKS, chigua: CHIGUA });
